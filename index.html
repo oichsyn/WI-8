@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>오늘의 운세 – 표지</title>
+<style>
+  html, body {
+    margin: 0;
+    background: #000;
+  }
+
+  /* ===== 16:9 비율 유지용 래퍼 ===== */
+  .cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+  }
+
+  .cover__wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 배경(팔 비워둔 버전) */
+  .cover__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* 팔 이미지 (비율 기준 고정) */
+  .arm {
+    position: absolute;
+    width: 85%;           /* 팔 크기 */
+    left: 10%;          /* 어깨 위치 */
+    top: 11%;           /* 세로 위치 */
+
+    transform-origin: 50% 100%; /* 아래쪽 기준 회전 */
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* 세로 화면일 때 (비율 다를 경우 보정) */
+  @media (max-aspect-ratio: 16/9) {
+    .cover {
+      height: 100vh;
+      width: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<section class="cover" aria-label="표지">
+  <div class="cover__wrap">
+    <!-- 배경 -->
+    <img src="title.jpg" alt="표지" class="cover__bg">
+
+    <!-- 팔(기본: 든 상태) -->
+    <img src="armup.png" alt="고양이 팔" class="arm" id="arm">
+  </div>
+</section>
+
+<audio id="armSound" src="catsound.mp3" preload="auto"></audio>
+
+<script>
+  const arm = document.getElementById('arm');
+  const sound = document.getElementById('armSound');
+
+
+  // 이미지 미리 로드 (깜빡임 방지)
+  const preDown = new Image(); preDown.src = 'armdown.png';
+  const preUp = new Image(); preUp.src = 'armup.png';
+
+  // 클릭 시 팔 까딱
+  arm.addEventListener('click', () => {
+    sound.currentTime = 0;
+    sound.play();
+
+    // 내려가기
+    arm.src = 'armdown.png';
+
+    // 잠깐 유지 후 원래대로
+    setTimeout(() => {
+      arm.src = 'armup.png';
+      arm.style.transform = 'rotate(0deg)';
+    }, 180);
+
+    // ▶ 페이지 이동: 소리 끝나면 이동하되, 혹시 재생이 안 되거나 너무 길면 900ms 후 강제 이동
+    const go = () => { window.location.href = 'mood.html'; };
+    sound.addEventListener('ended', go, { once: true });
+    setTimeout(go, 900); // fallback
+  });
+</script>
+
+</body>
+</html>
